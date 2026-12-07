@@ -426,7 +426,7 @@ couriers.Translate(couriers.Arabic, "errors.carrier_refused")
 go test ./...
 ```
 
-87 tests and examples (139 with their table cases) cover the carrier adapters against their carriers' documented payloads on fake servers, the rate-card arithmetic, routing, config-only carriers, webhooks and status learning. No network, no real credentials.
+93 tests and examples (145 with their table cases) cover the carrier adapters against their carriers' documented payloads on fake servers, the rate-card arithmetic, routing, config-only carriers, webhooks and status learning. No network, no real credentials.
 
 ## 📄 License
 
