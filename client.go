@@ -65,9 +65,10 @@ type RoutingConfig struct {
 }
 
 // Client builds carriers' adapters with the settings of the environment they should run in. A
-// built-in carrier switched to ByHand gets a manual adapter (no API calls, quotes from its rate
-// card); a carrier configured with Driver "config" gets the config-only adapter; register
-// code-built carriers with [Client.Extend]. Safe for concurrent use.
+// carrier switched to ByHand gets a manual adapter (no API calls, quotes from its rate card) —
+// a built-in one, or any other courier you have a contract with but no API for (Turbo, SMSA…);
+// a carrier configured with Driver "config" gets the config-only adapter; register code-built
+// carriers with [Client.Extend]. Safe for concurrent use.
 type Client struct {
 	cfg      Config
 	settings SettingsSource
@@ -113,12 +114,12 @@ func (c *Client) Carrier(name CarrierID) (Provider, error) {
 	if !name.IsBuiltIn() && deps.Settings.String("driver") == "config" {
 		return newConfigurableProvider(NewBaseProvider(deps)), nil
 	}
-	if !name.IsBuiltIn() {
-		return nil, fmt.Errorf("%w [%s]", ErrUnknownCarrier, name)
-	}
 	base := NewBaseProvider(deps)
 	if c.settings.BooksByHand(name) {
 		return &manualProvider{base}, nil
+	}
+	if !name.IsBuiltIn() {
+		return nil, fmt.Errorf("%w [%s]", ErrUnknownCarrier, name)
 	}
 	switch name {
 	case Bosta:
@@ -150,7 +151,7 @@ func (c *Client) Supports(name CarrierID) bool {
 	c.mu.RLock()
 	_, custom := c.custom[name]
 	c.mu.RUnlock()
-	return custom || name.IsBuiltIn() || c.settings.For(name).String("driver") == "config"
+	return custom || name.IsBuiltIn() || c.settings.BooksByHand(name) || c.settings.For(name).String("driver") == "config"
 }
 
 // Names lists every carrier the client can build: the built-in ones, then registered and
@@ -171,7 +172,7 @@ func (c *Client) Names() []CarrierID {
 	}
 	c.mu.RUnlock()
 	for n, carrier := range c.cfg.Carriers {
-		if carrier.Driver == "config" && !seen[n] {
+		if (carrier.Driver == "config" || carrier.ByHand) && !seen[n] {
 			seen[n] = true
 			extra = append(extra, n)
 		}

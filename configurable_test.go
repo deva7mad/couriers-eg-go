@@ -172,6 +172,27 @@ func TestConfigOnlyItsSignedWebhookReachesTheAppAndABadSignatureIsRefused(t *tes
 	equal(t, events[1].Update.Status, StatusPickedUp, "case-insensitive word")
 }
 
+func TestConfigOnlyCarrierFromTypedGoValues(t *testing.T) {
+	api := newFakeAPI(t)
+	api.on("/api/track/AC1", 200, map[string]any{"data": map[string]any{"status": "DELIVERED"}})
+	client := New(Config{Carriers: map[CarrierID]CarrierConfig{"acme": {
+		Driver:  "config",
+		Sandbox: Settings{"base_url": api.URL("/api")},
+		Shared: Settings{
+			"auth":      ConfigAuth{Type: "bearer", Token: "t0k"},
+			"endpoints": map[string]ConfigEndpoint{"track": {Path: "track/{trackingNumber}", Status: "data.status"}},
+			"statuses":  map[string]string{"DELIVERED": "delivered"},
+		},
+	}}})
+
+	update, err := mustCarrier(t, client, "acme").Track(context.Background(), "AC1", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, update.Status, StatusDelivered, "status")
+	equal(t, api.only("/api/track/AC1").Header.Get("Authorization"), "Bearer t0k", "bearer token")
+}
+
 func TestAZoneRateCardPricesAnyCarrier(t *testing.T) {
 	var card RateCard
 	_ = json.Unmarshal([]byte(`{

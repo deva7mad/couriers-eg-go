@@ -70,6 +70,23 @@ func TestACarrierBookedByHandGetsTheManualAdapterWhichRefusesAPICalls(t *testing
 	}
 }
 
+func TestACourierWithoutAnAdapterCanBeBookedByHandAndStillQuote(t *testing.T) {
+	client := New(Config{
+		Carriers:  map[CarrierID]CarrierConfig{"turbo": {ByHand: true}},
+		RateCards: map[CarrierID]RateCard{"turbo": {Type: "zone", Rates: map[string]any{"1": 55}, Zones: map[Governorate]string{Cairo: "1"}}},
+	})
+	turbo := mustCarrier(t, client, "turbo")
+
+	quotes, err := turbo.Quote(context.Background(), testParcel(Cairo, uninsured()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	equal(t, total(t, quotes[0]), 5500, "quoted from its rate card")
+	_, err = turbo.CreateShipment(context.Background(), routerRequest())
+	equal(t, carrierErr(t, err).Code, CodeByHand, "booked by hand")
+	equal(t, client.Supports("turbo"), true, "supported")
+}
+
 func TestBuiltInCarriersGetTheirOwnAdapter(t *testing.T) {
 	client := New(Config{})
 

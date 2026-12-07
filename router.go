@@ -256,10 +256,10 @@ func (r Router) collect(ctx context.Context, parcel Parcel) ([]Candidate, error)
 	var candidates []Candidate
 	for _, name := range names {
 		provider, err := r.client.Carrier(name)
-		var quotes []Quote
-		if err == nil {
-			quotes, err = provider.Quote(ctx, parcel)
+		if err != nil {
+			return nil, err // a name the client can't build is a programming error, as in the PHP package
 		}
+		quotes, err := provider.Quote(ctx, parcel)
 		if err != nil {
 			if ctx.Err() != nil {
 				return nil, ctx.Err()
