@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://pkg.go.dev/github.com/deva7mad/couriers-eg-go"><img src="https://pkg.go.dev/badge/github.com/deva7mad/couriers-eg-go.svg" alt="Go reference"></a>
   <img src="https://img.shields.io/badge/go-1.22%2B-00add8?style=flat-square" alt="Go 1.22+">
-  <a href="https://goreportcard.com/report/github.com/deva7mad/couriers-eg-go"><img src="https://goreportcard.com/badge/github.com/deva7mad/couriers-eg-go?style=flat-square" alt="Go Report Card"></a>
+  <a href="https://github.com/deva7mad/couriers-eg-go/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/deva7mad/couriers-eg-go/ci.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0b7a4b?style=flat-square" alt="License MIT"></a>
 </p>
 
